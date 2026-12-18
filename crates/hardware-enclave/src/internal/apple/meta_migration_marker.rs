@@ -42,7 +42,10 @@ const MARKER_ACCOUNT: &str = "__completed__";
 
 /// Keychain service name for the migration marker.
 fn service_name_for(app_name: &str) -> String {
-    format!("com.godaddy.{app_name}.migrate-marker")
+    format!(
+        "{}.{app_name}.migrate-marker",
+        crate::config::service_prefix()
+    )
 }
 
 /// Returns whether the migration marker is set for `app_name`.

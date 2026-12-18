@@ -2,11 +2,46 @@
 // SPDX-License-Identifier: MIT
 
 use std::path::PathBuf;
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use crate::internal::app_storage::StorageConfig;
 pub use crate::internal::app_storage::WindowsSoftwareFallback;
 use crate::types::AccessPolicy;
+
+/// Default reverse-DNS prefix for keychain / Credential Manager entry names.
+pub const DEFAULT_SERVICE_PREFIX: &str = "com.godaddy";
+
+static SERVICE_PREFIX: OnceLock<String> = OnceLock::new();
+
+/// Set the reverse-DNS prefix used for keychain service names (macOS) and
+/// Credential Manager target names (Windows), e.g. `"com.example"`.
+/// Defaults to [`DEFAULT_SERVICE_PREFIX`].
+///
+/// Call once at startup, before any key operation. Fails if the prefix is
+/// invalid or was already set or used; changing it orphans existing keys.
+pub fn set_service_prefix(prefix: impl Into<String>) -> crate::Result<()> {
+    let prefix = prefix.into();
+    let valid = !prefix.is_empty()
+        && !prefix.starts_with('.')
+        && !prefix.ends_with('.')
+        && prefix
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-' || c == '_');
+    if !valid {
+        return Err(crate::Error::Config(format!(
+            "invalid service prefix {prefix:?}"
+        )));
+    }
+    SERVICE_PREFIX
+        .set(prefix)
+        .map_err(|_| crate::Error::Config("service prefix already set or in use".into()))
+}
+
+/// The active service prefix (see [`set_service_prefix`]).
+pub fn service_prefix() -> &'static str {
+    SERVICE_PREFIX.get_or_init(|| DEFAULT_SERVICE_PREFIX.to_string())
+}
 
 /// Platform-specific escape hatches. Use `PlatformConfig::Default` for the common case.
 #[derive(Debug, Clone, Default)]
@@ -205,5 +240,26 @@ impl EnclaveConfig {
             windows_software_fallback,
             dpapi_app_key,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn invalid_service_prefix_rejected_without_setting() {
+        for bad in [
+            "",
+            ".com.example",
+            "com.example.",
+            "com/example",
+            "com example",
+        ] {
+            assert!(set_service_prefix(bad).is_err(), "{bad:?}");
+        }
+        // Setting a valid prefix would poison the global for other tests, so
+        // only the default is checked here.
+        assert_eq!(service_prefix(), DEFAULT_SERVICE_PREFIX);
     }
 }

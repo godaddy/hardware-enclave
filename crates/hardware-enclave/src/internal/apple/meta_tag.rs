@@ -47,7 +47,7 @@ pub const META_TAG_LEN: usize = 32;
 
 fn service_name_for(app_name: &str) -> String {
     let safe = crate::internal::apple::signing::ensure_safe_app_name(app_name);
-    format!("com.godaddy.{safe}.meta-tag")
+    format!("{}.{safe}.meta-tag", crate::config::service_prefix())
 }
 
 /// Outcome of a meta-integrity verification against the on-disk

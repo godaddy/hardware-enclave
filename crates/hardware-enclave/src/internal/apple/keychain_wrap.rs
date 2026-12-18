@@ -179,7 +179,7 @@ pub(crate) fn decrypt_blob(wrapping_key: &[u8; WRAP_KEY_LEN], blob: &[u8]) -> Re
 /// wrapping-key entry.
 pub fn service_name_for(app_name: &str) -> String {
     let safe = crate::internal::apple::signing::ensure_safe_app_name(app_name);
-    format!("com.godaddy.{safe}")
+    format!("{}.{safe}", crate::config::service_prefix())
 }
 
 // -----------------------------------------------------------------------

@@ -110,7 +110,8 @@ pub use capabilities::{
 };
 #[cfg(any(feature = "signing", feature = "encryption"))]
 pub use config::{
-    EnclaveConfig, LinuxConfig, MacOsConfig, PlatformConfig, WindowsConfig, WindowsSoftwareFallback,
+    service_prefix, set_service_prefix, EnclaveConfig, LinuxConfig, MacOsConfig, PlatformConfig,
+    WindowsConfig, WindowsSoftwareFallback, DEFAULT_SERVICE_PREFIX,
 };
 #[cfg(any(feature = "signing", feature = "encryption"))]
 pub use credential::{classify_credential, CredentialState, LifecyclePolicy};

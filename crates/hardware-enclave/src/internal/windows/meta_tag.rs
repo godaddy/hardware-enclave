@@ -106,10 +106,13 @@ pub enum VerifyOutcome {
 
 /// Build the per-key Credential Manager target name.
 fn target_name_wide(app_name: &str, label: &str) -> Vec<u16> {
-    format!("com.godaddy.{app_name}.meta-tag.{label}")
-        .encode_utf16()
-        .chain(std::iter::once(0))
-        .collect()
+    format!(
+        "{}.{app_name}.meta-tag.{label}",
+        crate::config::service_prefix()
+    )
+    .encode_utf16()
+    .chain(std::iter::once(0))
+    .collect()
 }
 
 /// Persist or replace the meta-integrity tag for `(app_name, label)`.
