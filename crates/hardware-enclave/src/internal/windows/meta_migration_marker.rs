@@ -51,10 +51,13 @@ const MARKER_PAYLOAD: &[u8] = b"v1";
 
 /// Build the wide-string target name for the marker.
 fn target_name_wide(app_name: &str) -> Vec<u16> {
-    format!("com.godaddy.{app_name}.migrate-marker")
-        .encode_utf16()
-        .chain(std::iter::once(0))
-        .collect()
+    format!(
+        "{}.{app_name}.migrate-marker",
+        crate::config::service_prefix()
+    )
+    .encode_utf16()
+    .chain(std::iter::once(0))
+    .collect()
 }
 
 /// Returns whether the migration marker is set for `app_name`.

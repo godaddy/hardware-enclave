@@ -84,7 +84,7 @@ const META_HMAC_ACCOUNT: &str = "__meta_hmac_key__";
 /// keys and the meta-HMAC key are separate decisions.
 fn service_name_for(app_name: &str) -> String {
     let safe = crate::internal::apple::signing::ensure_safe_app_name(app_name);
-    format!("com.godaddy.{safe}.meta-hmac")
+    format!("{}.{safe}.meta-hmac", crate::config::service_prefix())
 }
 
 /// Load the per-app meta-HMAC key from the legacy macOS Keychain
